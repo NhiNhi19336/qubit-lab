@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B271F">
+<title>Qubit Bỏ Túi</title>
+<style>
+:root{--nen:#1B271F;--o:#24342A;--o2:#2E4235;--chu:#DCE5D6;--mo:#93A48D;--tra:#A9B98A;--vang:#D8C48A;--do:#D49A8A;--vien:#3A5143}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--nen);color:var(--chu);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 12px calc(16px + env(safe-area-inset-bottom))}
+h1{font:600 19px "Courier New",monospace;margin:14px 0 2px;color:var(--tra)}
+.phu{color:var(--mo);font-size:12px;margin:0 0 10px}
+nav{display:flex;gap:6px;margin:8px 0 12px}
+nav button,.nut,.chon button{background:var(--o);color:var(--chu);border:1px solid var(--vien);border-radius:8px;padding:8px 10px;font:inherit;cursor:pointer}
+nav button.bat,.chon button.bat,.cong.bat{background:var(--tra);color:var(--nen);border-color:var(--tra);font-weight:600}
+.the{background:var(--o);border:1px solid var(--vien);border-radius:10px;padding:10px;margin:0 0 12px}
+.the h2{font-size:14px;margin:0 0 8px;color:var(--tra);font-weight:600}
+.hang{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.chon{display:flex;flex-wrap:wrap;gap:6px}
+.cong{min-width:42px;font:600 15px "Courier New",monospace!important}
+label{color:var(--mo);font-size:13px}
+select,input[type=number]{background:var(--o2);color:var(--chu);border:1px solid var(--vien);border-radius:6px;padding:6px;font:inherit}
+input[type=range]{width:100%;accent-color:var(--tra)}
+.luoi{overflow-x:auto;padding-bottom:4px}
+.luoi table{border-collapse:collapse}
+.luoi th{color:var(--mo);font:12px "Courier New",monospace;padding:0 6px 0 0;text-align:right}
+.luoi td{padding:3px}
+.o{width:40px;height:40px;border-radius:7px;border:1px solid var(--vien);background:var(--o2);color:var(--chu);font:600 14px "Courier New",monospace;padding:0;position:relative}
+.o::before{content:"";position:absolute;left:-4px;right:-4px;top:50%;border-top:1px solid var(--vien);z-index:-1}
+.o.co{background:#3E5A45;border-color:var(--tra)}
+.o.cho{outline:2px dashed var(--vang)}
+.o.noi{background:var(--o);border-style:dashed}
+.ket{font:13px "Courier New",monospace}
+.dong{display:grid;grid-template-columns:62px 1fr 58px;gap:6px;align-items:center;margin:2px 0}
+.cot{height:12px;background:var(--o2);border-radius:4px;position:relative;overflow:hidden}
+.cot i{position:absolute;left:0;top:0;bottom:0;background:var(--tra)}
+.cot i.n{background:var(--vang);top:50%}
+.cot.hai i:not(.n){bottom:50%}
+.so{text-align:right;color:var(--chu)}
+.ghi{color:var(--mo);font-size:12px;margin:6px 0 0}
+.chu-y{color:var(--vang)}
+.an{display:none}
+.bang{width:100%;border-collapse:collapse;font-size:13px}
+.bang td{padding:4px 2px;border-bottom:1px solid var(--vien)}
+.bang td:last-child{text-align:right;font-family:"Courier New",monospace}
+.qb{display:inline-block;width:30px;text-align:center;border:1px solid var(--vien);border-radius:6px;margin-right:4px;font-family:"Courier New",monospace}
+.qb.lat{background:var(--do);color:var(--nen)}
+p{margin:6px 0}
+</style>
+</head>
+<body>
+<h1>Qubit Bỏ Túi</h1>
+<p class="phu">Phòng thí nghiệm mạch lượng tử nhỏ, tính bằng @_x, chạy ngoại tuyến</p>
+<nav id="tab"><button data-t="mach" class="bat">Mạch</button><button data-t="sua">Sửa lỗi</button><button data-t="ve">Giới thiệu</button></nav>
+
+<section id="mach">
+  <div class="the">
+    <div class="hang"><label>Số qubit</label><div class="chon" id="soQ"></div></div>
+    <div class="hang"><label>Mẫu</label><div class="chon" id="mau">
+      <button data-m="trong">Trống</button><button data-m="chong">Chồng chập</button><button data-m="bell">Bell</button><button data-m="ghz">GHZ</button></div></div>
+    <div class="hang chon" id="bangCong"></div>
+    <div class="hang" id="dongGoc"><label>Góc Rz</label><select id="goc">
+      <option value="0.39269908169872414">π/8</option><option value="0.7853981633974483" selected>π/4</option><option value="1.5707963267948966">π/2</option><option value="3.141592653589793">π</option><option value="-1.5707963267948966">−π/2</option></select></div>
+    <p class="ghi" id="huong">Chọn cổng rồi chạm ô. Chạm ô đã có cổng để xóa.</p>
+    <div class="luoi"><table id="luoi"></table></div>
+  </div>
+  <div class="the">
+    <div class="hang"><label><input type="checkbox" id="batNhieu"> Bật nhiễu</label></div>
+    <div id="khungNhieu" class="an">
+      <div class="hang chon" id="kieuNhieu"><button data-k="cong" class="bat">Sau mỗi cổng</button><button data-k="yen">Để yên (T1, T2)</button></div>
+      <div id="nhieuCong">
+        <label>Lật bit (X): <b id="vPx"></b></label><input type="range" id="px" min="0" max="0.2" step="0.005" value="0.02">
+        <label>Lật pha (Z): <b id="vPz"></b></label><input type="range" id="pz" min="0" max="0.2" step="0.005" value="0.02">
+      </div>
+      <div id="nhieuYen" class="an">
+        <label>Thời gian mỗi bước t: <b id="vT"></b> µs</label><input type="range" id="t" min="0.1" max="20" step="0.1" value="1">
+        <label>T1: <b id="vT1"></b> µs</label><input type="range" id="T1" min="5" max="300" step="5" value="100">
+        <label>T2: <b id="vT2"></b> µs</label><input type="range" id="T2" min="5" max="300" step="5" value="80">
+        <p class="ghi chu-y">Bản xấp xỉ Pauli: đúng tốc độ mất pha, chưa đúng chiều rơi 1 → 0.</p>
+      </div>
+      <div class="hang"><label>Số lần chạy</label><select id="soLan"><option>200</option><option selected>1000</option><option>5000</option></select>
+        <label>Hạt giống</label><input type="number" id="hat" value="2026" style="width:90px"></div>
+    </div>
+  </div>
+  <div class="the ket">
+    <h2>Xác suất đo</h2>
+    <div id="ketQua"></div>
+    <p class="ghi" id="tongP"></p>
+  </div>
+</section>
+
+<section id="sua" class="an">
+  <div class="the">
+    <h2>Mã lặp 3 qubit</h2>
+    <p>Một qubit logic được chép sang 3 qubit (0, 1, 2). Mỗi qubit có thể bị lật bit với xác suất p. Hai qubit phụ (3, 4) đo hội chứng, rồi hàm <b>rep_decode</b> viết bằng @_x đoán qubit nào lật để sửa.</p>
+    <label>Xác suất lật p: <b id="vP"></b></label><input type="range" id="p" min="0" max="0.5" step="0.01" value="0.1">
+    <div class="hang"><button class="nut" id="motLan">Chạy một lần</button><button class="nut" id="nhieuLan">Chạy 5 000 lần</button></div>
+    <div id="ketMot" class="ket"></div>
+    <div id="ketNhieu"></div>
+  </div>
+</section>
+
+<section id="ve" class="an">
+  <div class="the">
+    <h2>App này làm gì</h2>
+    <p>Mô phỏng mạch 1 tới 5 qubit trên điện thoại, không cần mạng. Mọi phép tính lượng tử nằm trong hai mô-đun WebAssembly ghép từ ngôn ngữ @_x: <b>luong-tu</b> (vectơ trạng thái, cổng, nhiễu) và <b>giai-ma</b> (giải mã sửa lỗi).</p>
+    <p class="chu-y">Đây là mô phỏng bằng số thực trên máy thường, không phải máy lượng tử thật.</p>
+    <p>Giới hạn: chỉ tính xác suất, không đo ngẫu nhiên làm sụp trạng thái. Nhiễu là mô hình đơn giản để học, không phải nhiễu của chip thật nào. Có nhiễu thì app chạy mạch nhiều lần và lấy trung bình.</p>
+    <p>Thứ tự bit: nhãn |q4…q0⟩, qubit 0 là bit bên phải.</p>
+    <p class="ghi" id="nguon"></p>
+  </div>
+</section>
+
+<script src="wasm.js"></script>
+<script src="may.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
