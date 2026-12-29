@@ -31,3 +31,7 @@ Không dùng thư viện ngoài. Bản Android bọc `www/` bằng Capacitor qua
 ## Giấy phép
 
 Apache-2.0. © 2026 Lê Nguyễn Tuệ Nhi.
+
+<p align="center"><img src="anh/ruou-vang.svg" alt="Ký họa mực nâu trên giấy cũ: ly rượu, bình, chùm nho và máy ép nho" width="100%"></p>
+
+<div align="justify">Tranh vẽ mới theo nét ký họa của Leonardo da Vinci, không phải tranh của ông.</div>
