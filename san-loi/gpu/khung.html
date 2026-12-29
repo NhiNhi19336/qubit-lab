@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>@_x soi bộ dịch card đồ họa</title>
+<style>
+:root { color-scheme: light dark }
+body { max-width: 44rem; margin: 2rem auto; padding: 0 1rem; font: 16px/1.5 system-ui, sans-serif }
+textarea { width: 100%; box-sizing: border-box; height: 14rem; font: 13px/1.4 monospace } button { font: inherit; padding: .4rem 1rem } progress { width: 100% }
+.nho { opacity: .75; font-size: .9em }
+</style>
+<h1>@_x soi bộ dịch card đồ họa</h1>
+<p>Trang chạy vài trăm bài toán nhỏ trên card đồ họa của máy này rồi so từng số với đáp án @_x tính sẵn. Không gửi gì lên mạng.</p>
+<p id="may" role="status">Đang tìm card…</p>
+<p><button id="chay" disabled>Bắt đầu</button> <button id="chep" disabled>Chép kết quả</button></p>
+<progress id="tt" value="0" max="1"></progress>
+<p id="ket" role="status"></p>
+<textarea id="ra" readonly aria-label="Kết quả"></textarea>
+<p class="nho">Màn hình có thể khựng nhẹ trong lúc chạy. Muốn dừng thì đóng thẻ này.</p>
+<script>
+{{LOI}}
+const D = {{DU_LIEU}}, $ = i => document.getElementById(i), vao = Uint32Array.from(D.vao);
+for (const b of D.bai) b.k = b.k.split(" ").map(x => parseInt(x, 16));
+let may = "";
+async function moCard() {
+  const a = await navigator.gpu?.requestAdapter({ powerPreference: "high-performance" }); if (!a) throw Error("Không mở được card. Dùng Chrome hoặc Edge bản mới.");
+  const i = a.info; may = [i.vendor, i.architecture, i.device, i.description].filter(Boolean).join(" / ") || "không rõ tên"; return a.requestDevice();
+}
+async function chay() {
+  $("chay").disabled = $("chep").disabled = true; const t0 = performance.now(), L = []; let dung = 0, d = await moCard(), mat = null; const theo = x => x.lost.then(i => { mat = i.message || "mất card"; }); theo(d);
+  // tự kiểm: một đáp án cố ý sai phải bị bắt
+  const gia = { ...D.bai[0], k: D.bai[0].k.slice() }; gia.k[7] ^= 1; const tk = await motBai(d, gia, vao);
+  for (let i = 0; i < D.bai.length; i++) {
+    let r = await motBai(d, D.bai[i], vao);
+    if (mat) { r = "CARD NGẮT: " + mat; mat = null; L.push(D.bai[i].h + " " + r); if (L.filter(x => x.includes("CARD NGẮT")).length > 2) break; try { d = await moCard(); theo(d); } catch (e) { L.push("dừng: " + e.message); break; } }
+    else if (r) L.push(D.bai[i].h + " " + r); else dung++;
+    $("tt").value = (i + 1) / D.bai.length; if (i % 5 === 0) $("ket").textContent = `${i + 1} / ${D.bai.length} bài, lệch ${L.length}`;
+  }
+  $("ket").textContent = `Xong: ${dung} bài khớp, ${L.length} bài lệch hoặc lỗi.`;
+  $("ra").value = [`card: ${may}`, `tự kiểm: ${tk ? "bắt được đáp án cố ý sai" : "HỎNG"}`, `khớp ${dung} / ${D.bai.length}, ${Math.round((performance.now() - t0) / 1000)} giây`, navigator.userAgent, ...L.slice(0, 60)].join("\n");
+  $("chay").disabled = $("chep").disabled = false;
+}
+$("chay").onclick = () => chay().catch(e => { $("ket").textContent = "Hỏng: " + e.message; $("chay").disabled = false; });
+$("chep").onclick = () => { $("ra").select(); navigator.clipboard?.writeText($("ra").value).catch(() => document.execCommand("copy")); };
+moCard().then(d => { d.destroy(); $("may").textContent = "Card: " + may; $("chay").disabled = false; }, e => { $("may").textContent = e.message; });
+</script>

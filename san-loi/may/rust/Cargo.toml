@@ -1,0 +1,11 @@
+[package]
+name = "may-rust"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+wasmtime = { version = "=52.0.1", default-features = false, features = ["cranelift","winch","pulley","runtime","std","gc","gc-drc"] }
+wasmi = { version = "=2.0.6", features = ["simd"] }
+wasmer = { version = "=7.6.0", default-features = false, features = ["sys","singlepass","cranelift","std"] }
+[profile.release]
+debug = false
+opt-level = 2
